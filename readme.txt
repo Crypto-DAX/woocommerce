@@ -1,10 +1,10 @@
 === CryptoDAX Payment Gateway for WooCommerce ===
-Contributors: cryptodax
+Contributors: cryptodax874
 Tags: crypto, bitcoin, usdt, payment gateway, woocommerce
 Requires at least: 6.0
-Tested up to: 6.7
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,9 +21,17 @@ CryptoDAX lets your WooCommerce store accept cryptocurrency. At checkout the buy
 * HPOS (custom order tables) compatible
 * Background check every 5 minutes for buyers who close the tab after paying
 
-= External service =
+== External services ==
 
-This plugin sends order amount, an order reference, a description and a callback URL to the CryptoDAX API (https://pay.cryptodax.io) to create and verify invoices. No buyer name or email is sent. Terms: https://cryptodax.io
+This plugin connects to the CryptoDAX payment gateway API at https://pay.cryptodax.io. It needs this service to create crypto invoices, show the payment page and confirm payments. A free CryptoDAX merchant account and API key are required.
+
+What is sent, and when:
+
+* When a buyer chooses CryptoDAX and places an order: the order total in USD, an order reference, a description (order number and store name), and the webhook, success and cancel URLs of your store, authorized with your API key. The buyer is then redirected to the hosted payment page on pay.cryptodax.io. The plugin does not send the buyer's name, email or address.
+* When CryptoDAX sends a webhook, when the thank-you page of an unpaid order is opened, and every 5 minutes for unpaid CryptoDAX orders from the last 2 days: the invoice ID, to read its payment status.
+* When you save the gateway settings, run the API check or create a test invoice: your API key, to check that it is accepted. The test invoice also sends a 10 USD test amount and your store URLs.
+
+This service is provided by CryptoDAX: [website](https://cryptodax.io), [documentation](https://pay.cryptodax.io/docs/), [privacy policy](https://cryptodax.io/privacy-policy/), [AML policy](https://cryptodax.io/aml-policy/).
 
 == Installation ==
 
@@ -39,10 +47,8 @@ This plugin sends order amount, an order reference, a description and a callback
 3. In the CryptoDAX dashboard, open Profile and set Storefront Website to your shop address (for example https://shop.example.com). Payment callbacks are only sent to that domain.
 4. Paste the key in WooCommerce → Settings → Payments → CryptoDAX and save. The plugin checks the key on save and shows whether it is valid.
 
-Sandbox access is available from support by ticket or email.
-
 = The plugin says my key is invalid =
-Make sure you copied the whole key and that it matches the API URL (a live key does not work against the sandbox, and the other way round). The gateway stays hidden at checkout until a valid key is saved.
+Make sure you copied the whole key. The gateway stays hidden at checkout until a valid key is saved.
 
 = When is the order marked as paid? =
 When the invoice status is paid or overpaid and a transaction hash belonging to that invoice is found.
@@ -56,6 +62,12 @@ Adds webhook signature checking. Paste your webhook secret in the gateway settin
 Adds API key verification and the CryptoDAX logo at checkout.
 
 == Changelog ==
+
+= 1.3.1 =
+* Test invoice raised to 10 USD, the minimum invoice amount.
+* Admin scripts and styles are now loaded as separate files, only on the CryptoDAX settings screen.
+* Text domain now matches the plugin slug; missing translator comments added.
+* The readme now describes the external service in detail.
 
 = 1.3.0 =
 * New "API check" section on the settings page: server reachable, key accepted and allowed to create invoices, store currency, checkout visibility, webhook URL, webhook secret, background check.

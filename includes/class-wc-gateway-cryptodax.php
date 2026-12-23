@@ -48,8 +48,8 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 		$this->id                 = 'cryptodax';
 		$this->icon               = apply_filters( 'cryptodax_wc_icon', CRYPTODAX_WC_URL . 'assets/images/cryptodax-icon.png' );
 		$this->has_fields         = false;
-		$this->method_title       = __( 'CryptoDAX', 'cryptodax-woocommerce' );
-		$this->method_description = __( 'Accept crypto payments through the CryptoDAX payment gateway. Buyers are sent to the CryptoDAX checkout page and returned to your shop after paying.', 'cryptodax-woocommerce' );
+		$this->method_title       = __( 'CryptoDAX', 'cryptodax-payment-gateway-for-woocommerce' );
+		$this->method_description = __( 'Accept crypto payments through the CryptoDAX payment gateway. Buyers are sent to the CryptoDAX checkout page and returned to your shop after paying.', 'cryptodax-payment-gateway-for-woocommerce' );
 		$this->supports           = array( 'products' );
 
 		$this->init_form_fields();
@@ -75,31 +75,31 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 	public function init_form_fields() {
 		$this->form_fields = array(
 			'enabled'        => array(
-				'title'   => __( 'Enable/Disable', 'cryptodax-woocommerce' ),
+				'title'   => __( 'Enable/Disable', 'cryptodax-payment-gateway-for-woocommerce' ),
 				'type'    => 'checkbox',
-				'label'   => __( 'Enable CryptoDAX payments', 'cryptodax-woocommerce' ),
+				'label'   => __( 'Enable CryptoDAX payments', 'cryptodax-payment-gateway-for-woocommerce' ),
 				'default' => 'no',
 			),
 			'title'          => array(
-				'title'       => __( 'Title', 'cryptodax-woocommerce' ),
+				'title'       => __( 'Title', 'cryptodax-payment-gateway-for-woocommerce' ),
 				'type'        => 'text',
-				'description' => __( 'Shown to the buyer at checkout.', 'cryptodax-woocommerce' ),
-				'default'     => __( 'Pay with crypto (CryptoDAX)', 'cryptodax-woocommerce' ),
+				'description' => __( 'Shown to the buyer at checkout.', 'cryptodax-payment-gateway-for-woocommerce' ),
+				'default'     => __( 'Pay with crypto (CryptoDAX)', 'cryptodax-payment-gateway-for-woocommerce' ),
 				'desc_tip'    => true,
 			),
 			'description'    => array(
-				'title'   => __( 'Description', 'cryptodax-woocommerce' ),
+				'title'   => __( 'Description', 'cryptodax-payment-gateway-for-woocommerce' ),
 				'type'    => 'textarea',
-				'default' => __( 'Pay with BTC, ETH, USDT, TRX, BNB, LTC and more. You will be redirected to the secure CryptoDAX checkout.', 'cryptodax-woocommerce' ),
+				'default' => __( 'Pay with BTC, ETH, USDT, TRX, BNB, LTC and more. You will be redirected to the secure CryptoDAX checkout.', 'cryptodax-payment-gateway-for-woocommerce' ),
 			),
 			'api_key'        => array(
-				'title'       => __( 'API key', 'cryptodax-woocommerce' ),
+				'title'       => __( 'API key', 'cryptodax-payment-gateway-for-woocommerce' ),
 				'type'        => 'secret',
 				'description' => $this->api_key_description(),
 				'default'     => '',
 			),
 			'expire_minutes' => array(
-				'title'             => __( 'Invoice lifetime (minutes)', 'cryptodax-woocommerce' ),
+				'title'             => __( 'Invoice lifetime (minutes)', 'cryptodax-payment-gateway-for-woocommerce' ),
 				'type'              => 'number',
 				'default'           => 30,
 				'custom_attributes' => array(
@@ -108,33 +108,33 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 				),
 			),
 			'webhook_secret' => array(
-				'title'       => __( 'Webhook secret (optional)', 'cryptodax-woocommerce' ),
+				'title'       => __( 'Webhook secret (optional)', 'cryptodax-payment-gateway-for-woocommerce' ),
 				'type'        => 'secret',
 				'generate'    => true,
 				'description' => $this->webhook_description(),
 				'default'     => '',
 			),
 			'advanced'       => array(
-				'title' => __( 'Advanced', 'cryptodax-woocommerce' ),
+				'title' => __( 'Advanced', 'cryptodax-payment-gateway-for-woocommerce' ),
 				'type'  => 'title',
 			),
 			'api_url'        => array(
-				'title'       => __( 'API URL', 'cryptodax-woocommerce' ),
+				'title'       => __( 'API URL', 'cryptodax-payment-gateway-for-woocommerce' ),
 				'type'        => 'text',
 				'default'     => 'https://pay.cryptodax.io/api',
-				'description' => __( 'Change only for the sandbox you received from CryptoDAX support.', 'cryptodax-woocommerce' ),
+				'description' => __( 'Change only for the sandbox you received from CryptoDAX support.', 'cryptodax-payment-gateway-for-woocommerce' ),
 			),
 			'checkout_url'   => array(
-				'title'   => __( 'Checkout URL', 'cryptodax-woocommerce' ),
+				'title'   => __( 'Checkout URL', 'cryptodax-payment-gateway-for-woocommerce' ),
 				'type'    => 'text',
 				'default' => 'https://pay.cryptodax.io',
 			),
 			'debug'          => array(
-				'title'       => __( 'Debug log', 'cryptodax-woocommerce' ),
+				'title'       => __( 'Debug log', 'cryptodax-payment-gateway-for-woocommerce' ),
 				'type'        => 'checkbox',
-				'label'       => __( 'Log API traffic', 'cryptodax-woocommerce' ),
+				'label'       => __( 'Log API traffic', 'cryptodax-payment-gateway-for-woocommerce' ),
 				'default'     => 'no',
-				'description' => __( 'Logs go to WooCommerce → Status → Logs (source: cryptodax).', 'cryptodax-woocommerce' ),
+				'description' => __( 'Logs go to WooCommerce → Status → Logs (source: cryptodax).', 'cryptodax-payment-gateway-for-woocommerce' ),
 			),
 		);
 	}
@@ -148,17 +148,17 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 		$url  = WC()->api_request_url( 'WC_Gateway_CryptoDAX' );
 
 		$html  = '<span style="display:block;margin:6px 0;padding:10px 12px;border-left:4px solid #d63638;background:#fcf0f1;color:#8a2424;">';
-		$html .= '<strong>' . esc_html__( 'Required:', 'cryptodax-woocommerce' ) . '</strong> ';
+		$html .= '<strong>' . esc_html__( 'Required:', 'cryptodax-payment-gateway-for-woocommerce' ) . '</strong> ';
 		$html .= sprintf(
 			/* translators: 1: site address, 2: dashboard link */
-			esc_html__( 'Save %1$s as “Storefront Website” in your CryptoDAX dashboard (%2$s → Profile → Business Information). If it does not match this site’s domain, CryptoDAX rejects the payment callback and orders will only update through the 5-minute background check.', 'cryptodax-woocommerce' ),
+			esc_html__( 'Save %1$s as “Storefront Website” in your CryptoDAX dashboard (%2$s → Profile → Business Information). If it does not match this site’s domain, CryptoDAX rejects the payment callback and orders will only update through the 5-minute background check.', 'cryptodax-payment-gateway-for-woocommerce' ),
 			'<code>' . esc_html( $home ) . '</code>',
-			'<a href="' . esc_url( self::dashboard_url() ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'dashboard', 'cryptodax-woocommerce' ) . '</a>'
+			'<a href="' . esc_url( self::dashboard_url() ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'dashboard', 'cryptodax-payment-gateway-for-woocommerce' ) . '</a>'
 		);
-		$html .= '<br>' . esc_html__( 'Webhooks are sent to:', 'cryptodax-woocommerce' ) . ' <code>' . esc_html( $url ) . '</code>';
+		$html .= '<br>' . esc_html__( 'Webhooks are sent to:', 'cryptodax-payment-gateway-for-woocommerce' ) . ' <code>' . esc_html( $url ) . '</code>';
 		$html .= '</span>';
 
-		$html .= esc_html__( 'Optional. Without it, every webhook is still re-checked against the CryptoDAX API before an order is marked paid. With it, forged webhooks are rejected right away. Use the secret from your CryptoDAX webhook settings, or click Generate, copy it, and save the same value in the dashboard.', 'cryptodax-woocommerce' );
+		$html .= esc_html__( 'Optional. Without it, every webhook is still re-checked against the CryptoDAX API before an order is marked paid. With it, forged webhooks are rejected right away. Use the secret from your CryptoDAX webhook settings, or click Generate, copy it, and save the same value in the dashboard.', 'cryptodax-payment-gateway-for-woocommerce' );
 		return $html;
 	}
 
@@ -181,8 +181,8 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 
 		$placeholder = $has_value
 			/* translators: %s: last 4 characters of the saved secret */
-			? sprintf( __( 'Saved (…%s). Leave empty to keep it.', 'cryptodax-woocommerce' ), substr( $saved, -4 ) )
-			: __( 'Not set', 'cryptodax-woocommerce' );
+			? sprintf( __( 'Saved (…%s). Leave empty to keep it.', 'cryptodax-payment-gateway-for-woocommerce' ), substr( $saved, -4 ) )
+			: __( 'Not set', 'cryptodax-payment-gateway-for-woocommerce' );
 
 		ob_start();
 		?>
@@ -196,13 +196,13 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 						name="<?php echo esc_attr( $field_key ); ?>" id="<?php echo esc_attr( $field_key ); ?>"
 						value="" placeholder="<?php echo esc_attr( $placeholder ); ?>" style="font-family:monospace;" />
 					<?php if ( $data['generate'] ) : ?>
-						<button type="button" class="button cryptodax-generate" data-target="<?php echo esc_attr( $field_key ); ?>"><?php esc_html_e( 'Generate', 'cryptodax-woocommerce' ); ?></button>
-						<button type="button" class="button cryptodax-copy" data-target="<?php echo esc_attr( $field_key ); ?>" disabled><?php esc_html_e( 'Copy', 'cryptodax-woocommerce' ); ?></button>
+						<button type="button" class="button cryptodax-generate" data-target="<?php echo esc_attr( $field_key ); ?>"><?php esc_html_e( 'Generate', 'cryptodax-payment-gateway-for-woocommerce' ); ?></button>
+						<button type="button" class="button cryptodax-copy" data-target="<?php echo esc_attr( $field_key ); ?>" disabled><?php esc_html_e( 'Copy', 'cryptodax-payment-gateway-for-woocommerce' ); ?></button>
 					<?php endif; ?>
 					<?php if ( $has_value ) : ?>
 						<br><label style="display:inline-block;margin-top:6px;">
 							<input type="checkbox" name="<?php echo esc_attr( $field_key ); ?>_clear" value="1" />
-							<?php esc_html_e( 'Remove saved value', 'cryptodax-woocommerce' ); ?>
+							<?php esc_html_e( 'Remove saved value', 'cryptodax-payment-gateway-for-woocommerce' ); ?>
 						</label>
 					<?php endif; ?>
 					<p class="description"><?php echo wp_kses_post( $data['description'] ); ?></p>
@@ -210,9 +210,6 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 			</td>
 		</tr>
 		<?php
-		if ( $data['generate'] ) {
-			$this->print_secret_script();
-		}
 		return ob_get_clean();
 	}
 
@@ -227,46 +224,6 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 		}
 		$value = trim( (string) $value );
 		return '' === $value ? (string) $this->get_option( $key ) : $value;
-	}
-
-	private function print_secret_script() {
-		static $printed = false;
-		if ( $printed ) {
-			return;
-		}
-		$printed = true;
-		?>
-		<script>
-		( function () {
-			document.addEventListener( 'click', function ( e ) {
-				var btn = e.target.closest( '.cryptodax-generate, .cryptodax-copy' );
-				if ( ! btn ) { return; }
-				var input = document.getElementById( btn.getAttribute( 'data-target' ) );
-				var copy  = btn.parentNode.querySelector( '.cryptodax-copy' );
-				if ( btn.classList.contains( 'cryptodax-generate' ) ) {
-					var bytes = new Uint8Array( 32 );
-					window.crypto.getRandomValues( bytes );
-					input.value = Array.prototype.map.call( bytes, function ( b ) { return ( '0' + b.toString( 16 ) ).slice( -2 ); } ).join( '' );
-					input.type = 'text';
-					if ( copy ) { copy.disabled = false; }
-					var save = document.querySelector( '.woocommerce-save-button' );
-					if ( save ) { save.disabled = false; }
-				} else if ( input.value ) {
-					navigator.clipboard.writeText( input.value ).then( function () {
-						var label = btn.textContent;
-						btn.textContent = '<?php echo esc_js( __( 'Copied ✓', 'cryptodax-woocommerce' ) ); ?>';
-						setTimeout( function () { btn.textContent = label; }, 1500 );
-					} );
-				}
-			} );
-			document.addEventListener( 'input', function ( e ) {
-				if ( ! e.target.matches( 'input[type=password], input[type=text]' ) ) { return; }
-				var copy = e.target.parentNode.querySelector( '.cryptodax-copy' );
-				if ( copy ) { copy.disabled = ! e.target.value; }
-			} );
-		} )();
-		</script>
-		<?php
 	}
 
 	/**
@@ -296,10 +253,10 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 	private function api_key_description() {
 		$state  = $this->key_state();
 		$badges = array(
-			'valid'     => array( '#008a20', __( '✔ Key is valid.', 'cryptodax-woocommerce' ) ),
-			'invalid'   => array( '#d63638', __( '✖ Key was rejected by CryptoDAX. The gateway is hidden at checkout until you fix it.', 'cryptodax-woocommerce' ) ),
-			'unknown'   => array( '#996800', __( '⚠ Could not verify the key right now. It will be used as entered.', 'cryptodax-woocommerce' ) ),
-			'unchecked' => array( '#996800', __( 'Save the settings to verify the key.', 'cryptodax-woocommerce' ) ),
+			'valid'     => array( '#008a20', __( '✔ Key is valid.', 'cryptodax-payment-gateway-for-woocommerce' ) ),
+			'invalid'   => array( '#d63638', __( '✖ Key was rejected by CryptoDAX. The gateway is hidden at checkout until you fix it.', 'cryptodax-payment-gateway-for-woocommerce' ) ),
+			'unknown'   => array( '#996800', __( '⚠ Could not verify the key right now. It will be used as entered.', 'cryptodax-payment-gateway-for-woocommerce' ) ),
+			'unchecked' => array( '#996800', __( 'Save the settings to verify the key.', 'cryptodax-payment-gateway-for-woocommerce' ) ),
 		);
 
 		$html = '';
@@ -308,8 +265,8 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 		}
 		$html .= sprintf(
 			/* translators: %s: link to the CryptoDAX merchant dashboard */
-			__( 'No key yet? %s — sign up (no KYC), then create a key in Profile → API Key (it is shown only once).', 'cryptodax-woocommerce' ),
-			'<a href="' . esc_url( self::dashboard_url() ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Create a free CryptoDAX merchant account', 'cryptodax-woocommerce' ) . '</a>'
+			__( 'No key yet? %s — sign up (no KYC), then create a key in Profile → API Key (it is shown only once).', 'cryptodax-payment-gateway-for-woocommerce' ),
+			'<a href="' . esc_url( self::dashboard_url() ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Create a free CryptoDAX merchant account', 'cryptodax-payment-gateway-for-woocommerce' ) . '</a>'
 		);
 		return $html;
 	}
@@ -330,7 +287,7 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 			WC_Admin_Settings::add_error(
 				sprintf(
 					/* translators: %s: reason from the API */
-					__( 'CryptoDAX rejected this API key (%s). Check that you copied the whole key, that it has the "invoices" scope, and that it matches the API URL (live or sandbox).', 'cryptodax-woocommerce' ),
+					__( 'CryptoDAX rejected this API key (%s). Check that you copied the whole key, that it has the "invoices" scope, and that it matches the API URL (live or sandbox).', 'cryptodax-payment-gateway-for-woocommerce' ),
 					$result['message']
 				)
 			);
@@ -338,12 +295,12 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 			WC_Admin_Settings::add_error(
 				sprintf(
 					/* translators: %s: error detail */
-					__( 'Settings saved, but the API key could not be verified (%s). Payments will still try to use it.', 'cryptodax-woocommerce' ),
+					__( 'Settings saved, but the API key could not be verified (%s). Payments will still try to use it.', 'cryptodax-payment-gateway-for-woocommerce' ),
 					$result['message']
 				)
 			);
 		} elseif ( 'valid' === $result['state'] ) {
-			WC_Admin_Settings::add_message( __( 'CryptoDAX API key verified.', 'cryptodax-woocommerce' ) );
+			WC_Admin_Settings::add_message( __( 'CryptoDAX API key verified.', 'cryptodax-payment-gateway-for-woocommerce' ) );
 		}
 
 		// Rebuild the description so the badge reflects the new state.
@@ -373,7 +330,7 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 	public function admin_options() {
 		if ( 'USD' !== get_woocommerce_currency() ) {
 			echo '<div class="notice notice-warning inline"><p>' .
-				esc_html__( 'CryptoDAX invoices are priced in USD. Set your store currency to USD (WooCommerce → Settings → General); the gateway is hidden at checkout until then.', 'cryptodax-woocommerce' ) .
+				esc_html__( 'CryptoDAX invoices are priced in USD. Set your store currency to USD (WooCommerce → Settings → General); the gateway is hidden at checkout until then.', 'cryptodax-payment-gateway-for-woocommerce' ) .
 				'</p></div>';
 		}
 		parent::admin_options();
@@ -387,7 +344,7 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 		if ( ! $this->icon ) {
 			return apply_filters( 'woocommerce_gateway_icon', '', $this->id );
 		}
-		$html = '<img src="' . esc_url( WC_HTTPS::force_https_url( $this->icon ) ) . '" alt="' . esc_attr__( 'CryptoDAX', 'cryptodax-woocommerce' ) . '" width="24" height="24" style="width:24px;height:24px;max-height:24px;vertical-align:middle;margin-inline-start:6px;border-radius:5px;" />';
+		$html = '<img src="' . esc_url( WC_HTTPS::force_https_url( $this->icon ) ) . '" alt="' . esc_attr__( 'CryptoDAX', 'cryptodax-payment-gateway-for-woocommerce' ) . '" width="24" height="24" style="width:24px;height:24px;max-height:24px;vertical-align:middle;margin-inline-start:6px;border-radius:5px;" />';
 		return apply_filters( 'woocommerce_gateway_icon', $html, $this->id );
 	}
 
@@ -475,7 +432,7 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 
 			$description = sprintf(
 				/* translators: 1: order number, 2: site name */
-				__( 'Order #%1$s at %2$s', 'cryptodax-woocommerce' ),
+				__( 'Order #%1$s at %2$s', 'cryptodax-payment-gateway-for-woocommerce' ),
 				$order->get_order_number(),
 				wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES )
 			);
@@ -500,8 +457,9 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 					$this->store_key_status( 'invalid', $code, $result->get_error_message() );
 					$this->log( 'Invoice refused with HTTP ' . $code . '; gateway hidden until the key is fixed.' );
 				}
-				wc_add_notice( __( 'Could not start the crypto payment. Please try again or choose another payment method.', 'cryptodax-woocommerce' ), 'error' );
-				$order->add_order_note( sprintf( __( 'CryptoDAX invoice creation failed: %s', 'cryptodax-woocommerce' ), $result->get_error_message() ) );
+				wc_add_notice( __( 'Could not start the crypto payment. Please try again or choose another payment method.', 'cryptodax-payment-gateway-for-woocommerce' ), 'error' );
+				/* translators: %s: error message */
+				$order->add_order_note( sprintf( __( 'CryptoDAX invoice creation failed: %s', 'cryptodax-payment-gateway-for-woocommerce' ), $result->get_error_message() ) );
 				return array( 'result' => 'failure' );
 			}
 
@@ -515,7 +473,7 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 			$order->add_order_note(
 				sprintf(
 					/* translators: 1: invoice id, 2: payment page URL */
-					__( 'CryptoDAX invoice created: %1$s — payment page: %2$s', 'cryptodax-woocommerce' ),
+					__( 'CryptoDAX invoice created: %1$s — payment page: %2$s', 'cryptodax-payment-gateway-for-woocommerce' ),
 					$invoice_id,
 					$api->checkout_url( $invoice_id )
 				)
@@ -578,14 +536,16 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 				$expected_ref = (string) $order->get_meta( self::META_ORDER_REF );
 				$returned_ref = isset( $result['invoice_id'] ) ? (string) $result['invoice_id'] : '';
 				if ( '' !== $returned_ref && '' !== $expected_ref && $returned_ref !== $expected_ref ) {
-					$order->add_order_note( sprintf( __( 'CryptoDAX: invoice reference mismatch (%1$s ≠ %2$s). Payment not applied.', 'cryptodax-woocommerce' ), $returned_ref, $expected_ref ) );
+					/* translators: 1: returned reference, 2: expected reference */
+					$order->add_order_note( sprintf( __( 'CryptoDAX: invoice reference mismatch (%1$s ≠ %2$s). Payment not applied.', 'cryptodax-payment-gateway-for-woocommerce' ), $returned_ref, $expected_ref ) );
 					$this->save_status( $order, 'mismatch' );
 					return 'mismatch';
 				}
 
 				$paid_amount = isset( $result['amount'] ) ? (float) $result['amount'] : null;
 				if ( null !== $paid_amount && $paid_amount + 0.01 < (float) $order->get_total() ) {
-					$order->update_status( 'on-hold', sprintf( __( 'CryptoDAX: invoice amount %1$s is below the order total %2$s. Check manually.', 'cryptodax-woocommerce' ), $paid_amount, $order->get_total() ) );
+					/* translators: 1: invoice amount, 2: order total */
+					$order->update_status( 'on-hold', sprintf( __( 'CryptoDAX: invoice amount %1$s is below the order total %2$s. Check manually.', 'cryptodax-payment-gateway-for-woocommerce' ), $paid_amount, $order->get_total() ) );
 					$this->save_status( $order, 'amount_mismatch' );
 					return 'amount_mismatch';
 				}
@@ -595,7 +555,7 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 				$order->add_order_note(
 					sprintf(
 						/* translators: 1: status, 2: tx hash */
-						__( 'CryptoDAX payment confirmed (%1$s). TX: %2$s', 'cryptodax-woocommerce' ),
+						__( 'CryptoDAX payment confirmed (%1$s). TX: %2$s', 'cryptodax-payment-gateway-for-woocommerce' ),
 						$status,
 						$tx_hash
 					)
@@ -610,18 +570,19 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 
 			switch ( $status ) {
 				case 'unverified':
-					$order->add_order_note( __( 'CryptoDAX reports the invoice as paid but no matching transaction was found. Not applied.', 'cryptodax-woocommerce' ) );
+					$order->add_order_note( __( 'CryptoDAX reports the invoice as paid but no matching transaction was found. Not applied.', 'cryptodax-payment-gateway-for-woocommerce' ) );
 					break;
 				case 'underpaid':
 				case 'partially_paid':
-					$order->update_status( 'on-hold', __( 'CryptoDAX: invoice underpaid. Settle it from the CryptoDAX dashboard.', 'cryptodax-woocommerce' ) );
+					$order->update_status( 'on-hold', __( 'CryptoDAX: invoice underpaid. Settle it from the CryptoDAX dashboard.', 'cryptodax-payment-gateway-for-woocommerce' ) );
 					break;
 				case 'expired':
 				case 'cancelled':
 				case 'canceled':
 				case 'failed':
 					if ( $order->has_status( 'pending' ) ) {
-						$order->update_status( 'failed', sprintf( __( 'CryptoDAX invoice %s.', 'cryptodax-woocommerce' ), $status ) );
+						/* translators: %s: invoice status */
+						$order->update_status( 'failed', sprintf( __( 'CryptoDAX invoice %s.', 'cryptodax-payment-gateway-for-woocommerce' ), $status ) );
 					}
 					break;
 			}
@@ -707,7 +668,7 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 		}
 
 		if ( in_array( $status, array( 'expired', 'cancelled', 'canceled', 'failed' ), true ) ) {
-			wc_add_notice( __( 'The crypto invoice expired or was cancelled. You can try paying again.', 'cryptodax-woocommerce' ), 'error' );
+			wc_add_notice( __( 'The crypto invoice expired or was cancelled. You can try paying again.', 'cryptodax-payment-gateway-for-woocommerce' ), 'error' );
 			wp_safe_redirect( $order->get_checkout_payment_url() );
 			exit;
 		}
@@ -728,9 +689,9 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 			$this->sync_order( $order );
 		}
 		if ( $order->is_paid() ) {
-			echo '<p>' . esc_html__( 'Your crypto payment has been confirmed. Thank you!', 'cryptodax-woocommerce' ) . '</p>';
+			echo '<p>' . esc_html__( 'Your crypto payment has been confirmed. Thank you!', 'cryptodax-payment-gateway-for-woocommerce' ) . '</p>';
 		} elseif ( $order->has_status( array( 'pending', 'on-hold' ) ) ) {
-			echo '<p>' . esc_html__( 'We are waiting for blockchain confirmations. Your order will update automatically once the payment is confirmed.', 'cryptodax-woocommerce' ) . '</p>';
+			echo '<p>' . esc_html__( 'We are waiting for blockchain confirmations. Your order will update automatically once the payment is confirmed.', 'cryptodax-payment-gateway-for-woocommerce' ) . '</p>';
 		}
 	}
 

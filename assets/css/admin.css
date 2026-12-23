@@ -1,0 +1,12 @@
+#cryptodax-check-result table { border-collapse: collapse; width: 100%; margin-top: 10px; background: #fff; }
+#cryptodax-check-result td { padding: 8px 10px; border-bottom: 1px solid #e2e4e7; vertical-align: top; }
+#cryptodax-check-result td.cdx-icon { width: 22px; font-weight: 700; text-align: center; }
+#cryptodax-check-result td.cdx-label { width: 170px; font-weight: 600; }
+.cdx-ok { color: #008a20; }
+.cdx-warn { color: #996800; }
+.cdx-fail { color: #d63638; }
+.cdx-info { color: #2271b1; }
+#cryptodax-check-result .cdx-box { margin-top: 10px; padding: 10px 12px; border-left: 4px solid; background: #fff; }
+#cryptodax-check-result .cdx-box.ok { border-color: #008a20; }
+#cryptodax-check-result .cdx-box.fail { border-color: #d63638; }
+#cryptodax-check-result code { word-break: break-all; }

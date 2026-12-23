@@ -1,27 +1,26 @@
 <?php
 /**
  * Plugin Name:       CryptoDAX Payment Gateway for WooCommerce
- * Plugin URI:        https://github.com/Crypto-DAX
+ * Plugin URI:        https://github.com/Crypto-DAX/woocommerce
  * Description:       Accept crypto payments (BTC, ETH, USDT, TRX, BNB, LTC and more) in WooCommerce through the CryptoDAX payment gateway.
- * Version:           1.3.0
+ * Version:           1.3.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            CryptoDAX
  * Author URI:        https://cryptodax.io
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       cryptodax-woocommerce
- * Domain Path:       /languages
+ * Text Domain:       cryptodax-payment-gateway-for-woocommerce
  * Requires Plugins:  woocommerce
  * WC requires at least: 7.0
- * WC tested up to:   9.4
+ * WC tested up to:   11.4
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CRYPTODAX_WC_VERSION', '1.3.0' );
+define( 'CRYPTODAX_WC_VERSION', '1.3.1' );
 define( 'CRYPTODAX_WC_FILE', __FILE__ );
 define( 'CRYPTODAX_WC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CRYPTODAX_WC_URL', plugin_dir_url( __FILE__ ) );
@@ -53,14 +52,12 @@ add_action(
 				'admin_notices',
 				function () {
 					echo '<div class="notice notice-error"><p>' .
-						esc_html__( 'CryptoDAX Payment Gateway requires WooCommerce to be installed and active.', 'cryptodax-woocommerce' ) .
+						esc_html__( 'CryptoDAX Payment Gateway requires WooCommerce to be installed and active.', 'cryptodax-payment-gateway-for-woocommerce' ) .
 						'</p></div>';
 				}
 			);
 			return;
 		}
-
-		load_plugin_textdomain( 'cryptodax-woocommerce', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 
 		require_once CRYPTODAX_WC_PATH . 'includes/class-cryptodax-api.php';
 		require_once CRYPTODAX_WC_PATH . 'includes/class-wc-gateway-cryptodax.php';
@@ -93,8 +90,8 @@ add_action(
 				}
 				$settings = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=cryptodax' );
 				$message  = 'empty' === $state
-					? __( 'CryptoDAX is enabled but has no API key, so it is hidden at checkout.', 'cryptodax-woocommerce' )
-					: __( 'CryptoDAX rejected your API key, so the gateway is hidden at checkout.', 'cryptodax-woocommerce' );
+					? __( 'CryptoDAX is enabled but has no API key, so it is hidden at checkout.', 'cryptodax-payment-gateway-for-woocommerce' )
+					: __( 'CryptoDAX rejected your API key, so the gateway is hidden at checkout.', 'cryptodax-payment-gateway-for-woocommerce' );
 				$saved = get_option( 'cryptodax_wc_key_status', array() );
 				if ( 'invalid' === $state && ! empty( $saved['message'] ) ) {
 					$message .= ' (' . $saved['message'] . ')';
@@ -104,9 +101,9 @@ add_action(
 					'<div class="notice notice-warning"><p>%1$s <a href="%2$s" target="_blank" rel="noopener noreferrer">%3$s</a> · <a href="%4$s">%5$s</a></p></div>',
 					esc_html( $message ),
 					esc_url( WC_Gateway_CryptoDAX::dashboard_url() ),
-					esc_html__( 'Get an API key', 'cryptodax-woocommerce' ),
+					esc_html__( 'Get an API key', 'cryptodax-payment-gateway-for-woocommerce' ),
 					esc_url( $settings ),
-					esc_html__( 'Open settings', 'cryptodax-woocommerce' )
+					esc_html__( 'Open settings', 'cryptodax-payment-gateway-for-woocommerce' )
 				);
 			}
 		);
@@ -115,7 +112,7 @@ add_action(
 			'plugin_action_links_' . plugin_basename( __FILE__ ),
 			function ( $links ) {
 				$url = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=cryptodax' );
-				array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'cryptodax-woocommerce' ) . '</a>' );
+				array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'cryptodax-payment-gateway-for-woocommerce' ) . '</a>' );
 				return $links;
 			}
 		);
@@ -150,7 +147,7 @@ add_filter(
 	function ( $schedules ) {
 		$schedules['cryptodax_five_minutes'] = array(
 			'interval' => 5 * MINUTE_IN_SECONDS,
-			'display'  => __( 'Every 5 minutes (CryptoDAX)', 'cryptodax-woocommerce' ),
+			'display'  => __( 'Every 5 minutes (CryptoDAX)', 'cryptodax-payment-gateway-for-woocommerce' ),
 		);
 		return $schedules;
 	}
