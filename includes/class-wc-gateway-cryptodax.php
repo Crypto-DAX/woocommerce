@@ -422,6 +422,12 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 			return array( 'result' => 'failure' );
 		}
 
+		// The store currency can differ from the order's own (multi-currency stores, order-pay page).
+		if ( 'USD' !== $order->get_currency() ) {
+			wc_add_notice( __( 'CryptoDAX accepts orders in USD only. Please choose another payment method.', 'cryptodax-payment-gateway-for-woocommerce' ), 'error' );
+			return array( 'result' => 'failure' );
+		}
+
 		$api        = $this->api();
 		$invoice_id = $this->reusable_invoice( $order );
 
@@ -538,6 +544,13 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 				if ( '' !== $returned_ref && '' !== $expected_ref && $returned_ref !== $expected_ref ) {
 					/* translators: 1: returned reference, 2: expected reference */
 					$order->add_order_note( sprintf( __( 'CryptoDAX: invoice reference mismatch (%1$s ≠ %2$s). Payment not applied.', 'cryptodax-payment-gateway-for-woocommerce' ), $returned_ref, $expected_ref ) );
+					$this->save_status( $order, 'mismatch' );
+					return 'mismatch';
+				}
+
+				if ( 'USD' !== $order->get_currency() ) {
+					/* translators: %s: order currency code */
+					$order->update_status( 'on-hold', sprintf( __( 'CryptoDAX: invoice was paid in USD but the order currency is %s. Check manually.', 'cryptodax-payment-gateway-for-woocommerce' ), $order->get_currency() ) );
 					$this->save_status( $order, 'mismatch' );
 					return 'mismatch';
 				}
