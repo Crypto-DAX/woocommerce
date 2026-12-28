@@ -21,6 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- WC_Gateway_* is the WooCommerce naming convention, and the webhook URL is built from this name.
 class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 
 	const META_INVOICE_ID  = '_cryptodax_invoice_id';
