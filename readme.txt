@@ -4,7 +4,7 @@ Tags: crypto, bitcoin, usdt, payment gateway, woocommerce
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,13 @@ Adds webhook signature checking. Paste your webhook secret in the gateway settin
 Adds API key verification and the CryptoDAX logo at checkout.
 
 == Changelog ==
+
+= 1.3.2 =
+* Debug log no longer contains webhook bodies, payment details or raw API responses; it keeps the event, order number, status and error reason.
+* Stricter validation of transaction hashes, invoice IDs, the API and checkout URLs, and secrets.
+* API error texts are sanitized before they are saved in order notes or settings.
+* Admin notices appear only on the Payments settings page (and on the Plugins page when WooCommerce is missing) and can be dismissed.
+* Fix: translations could be loaded too early by the background check schedule.
 
 = 1.3.1 =
 * Test invoice raised to 10 USD, the minimum invoice amount.

@@ -120,13 +120,13 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 			),
 			'api_url'        => array(
 				'title'       => __( 'API URL', 'cryptodax-payment-gateway-for-woocommerce' ),
-				'type'        => 'text',
+				'type'        => 'url',
 				'default'     => 'https://pay.cryptodax.io/api',
 				'description' => __( 'Change only for the sandbox you received from CryptoDAX support.', 'cryptodax-payment-gateway-for-woocommerce' ),
 			),
 			'checkout_url'   => array(
 				'title'   => __( 'Checkout URL', 'cryptodax-payment-gateway-for-woocommerce' ),
-				'type'    => 'text',
+				'type'    => 'url',
 				'default' => 'https://pay.cryptodax.io',
 			),
 			'debug'          => array(
@@ -134,7 +134,7 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 				'type'        => 'checkbox',
 				'label'       => __( 'Log API traffic', 'cryptodax-payment-gateway-for-woocommerce' ),
 				'default'     => 'no',
-				'description' => __( 'Logs go to WooCommerce → Status → Logs (source: cryptodax).', 'cryptodax-payment-gateway-for-woocommerce' ),
+				'description' => __( 'Logs go to WooCommerce → Status → Logs (source: cryptodax). Webhook bodies, keys, signatures and payment details are never logged.', 'cryptodax-payment-gateway-for-woocommerce' ),
 			),
 		);
 	}
@@ -215,15 +215,39 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 
 	/**
 	 * Keep the saved secret when the field is submitted empty.
+	 * A secret must be stored exactly as typed, so one that sanitizing would
+	 * change is refused instead of being silently altered.
 	 */
 	public function validate_secret_field( $key, $value ) {
-		$field_key = $this->get_field_key( $key );
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the settings nonce before saving.
-		if ( ! empty( $_POST[ $field_key . '_clear' ] ) ) {
+		$post_data = $this->get_post_data();
+		if ( ! empty( $post_data[ $this->get_field_key( $key ) . '_clear' ] ) ) {
 			return '';
 		}
-		$value = trim( (string) $value );
-		return '' === $value ? (string) $this->get_option( $key ) : $value;
+		$saved = (string) $this->get_option( $key );
+		$value = trim( wp_unslash( (string) $value ) );
+		if ( '' === $value ) {
+			return $saved;
+		}
+		if ( sanitize_text_field( $value ) !== $value ) {
+			/* translators: %s: field name */
+			WC_Admin_Settings::add_error( sprintf( __( '%s contains characters that are not allowed. The previous value was kept.', 'cryptodax-payment-gateway-for-woocommerce' ), $this->form_fields[ $key ]['title'] ) );
+			return $saved;
+		}
+		return $value;
+	}
+
+	/**
+	 * Accept only a well-formed http(s) URL; otherwise keep the saved one.
+	 */
+	public function validate_url_field( $key, $value ) {
+		$value = trim( wp_unslash( (string) $value ) );
+		$url   = esc_url_raw( $value, array( 'http', 'https' ) );
+		if ( '' === $url || $url !== $value || ! wp_parse_url( $url, PHP_URL_HOST ) ) {
+			/* translators: %s: field name */
+			WC_Admin_Settings::add_error( sprintf( __( '%s is not a valid URL. The previous value was kept.', 'cryptodax-payment-gateway-for-woocommerce' ), $this->form_fields[ $key ]['title'] ) );
+			return (string) $this->get_option( $key );
+		}
+		return $url;
 	}
 
 	/**
@@ -342,9 +366,10 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 	 */
 	public function get_icon() {
 		if ( ! $this->icon ) {
-			return apply_filters( 'woocommerce_gateway_icon', '', $this->id );
+			return parent::get_icon();
 		}
 		$html = '<img src="' . esc_url( WC_HTTPS::force_https_url( $this->icon ) ) . '" alt="' . esc_attr__( 'CryptoDAX', 'cryptodax-payment-gateway-for-woocommerce' ) . '" width="24" height="24" style="width:24px;height:24px;max-height:24px;vertical-align:middle;margin-inline-start:6px;border-radius:5px;" />';
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core filter, applied here as in the parent method.
 		return apply_filters( 'woocommerce_gateway_icon', $html, $this->id );
 	}
 
@@ -469,7 +494,7 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 				return array( 'result' => 'failure' );
 			}
 
-			$invoice_id = sanitize_text_field( (string) $result['invoice_id'] );
+			$invoice_id = $result['invoice_id'];
 
 			$order->update_meta_data( self::META_ATTEMPT, $attempt );
 			$order->update_meta_data( self::META_ORDER_REF, $order_ref );
@@ -488,7 +513,7 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 		}
 
 		$redirect = $api->checkout_url( $invoice_id );
-		$this->log( 'Redirecting order ' . $order->get_id() . ' to ' . $redirect, 'debug' );
+		$this->log( 'Redirecting order ' . $order->get_id() . ' to the payment page.', 'debug' );
 
 		return array(
 			'result'   => 'success',
@@ -529,9 +554,9 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 				return '';
 			}
 
-			$this->log( 'Verify ' . $invoice_id . ': ' . wp_json_encode( $result ), 'debug' );
-
 			$status = (string) ( $result['status'] ?? '' );
+			$this->log( 'Verified order ' . $order->get_id() . ': status "' . $status . '", transactions: ' . count( $result['tx_hashes'] ?? array() ), 'debug' );
+
 			$last   = (string) $order->get_meta( self::META_LAST_STATUS );
 
 			if ( in_array( $status, CryptoDAX_API::PAID_STATUSES, true ) && ! empty( $result['tx_hash'] ) ) {
@@ -543,7 +568,7 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 				$returned_ref = isset( $result['invoice_id'] ) ? (string) $result['invoice_id'] : '';
 				if ( '' !== $returned_ref && '' !== $expected_ref && $returned_ref !== $expected_ref ) {
 					/* translators: 1: returned reference, 2: expected reference */
-					$order->add_order_note( sprintf( __( 'CryptoDAX: invoice reference mismatch (%1$s ≠ %2$s). Payment not applied.', 'cryptodax-payment-gateway-for-woocommerce' ), $returned_ref, $expected_ref ) );
+					$order->add_order_note( sprintf( __( 'CryptoDAX: invoice reference mismatch (%1$s ≠ %2$s). Payment not applied.', 'cryptodax-payment-gateway-for-woocommerce' ), sanitize_text_field( $returned_ref ), $expected_ref ) );
 					$this->save_status( $order, 'mismatch' );
 					return 'mismatch';
 				}
@@ -613,6 +638,14 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 	}
 
 	/**
+	 * Tx hash hint from a callback, or null when it is not a plausible hash.
+	 * Covers hex, base58 and base64 hashes.
+	 */
+	private static function clean_tx_hash( $value ) {
+		return is_string( $value ) && preg_match( '/^[A-Za-z0-9+\/=_-]{1,128}$/D', $value ) ? $value : null;
+	}
+
+	/**
 	 * callback_url endpoint: /?wc-api=WC_Gateway_CryptoDAX&order_id=..&key=..
 	 * Works for both the buyer's browser (GET) and a server-to-server call (POST).
 	 */
@@ -624,7 +657,7 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 		$trans_id = null;
 		foreach ( array( 'tx_hash', 'trans_id', 'txid' ) as $field ) {
 			if ( ! empty( $_REQUEST[ $field ] ) ) {
-				$trans_id = sanitize_text_field( wp_unslash( $_REQUEST[ $field ] ) );
+				$trans_id = self::clean_tx_hash( sanitize_text_field( wp_unslash( $_REQUEST[ $field ] ) ) );
 				break;
 			}
 		}
@@ -632,9 +665,14 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 		$sig     = isset( $_SERVER['HTTP_X_WEBHOOK_SIGNATURE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_WEBHOOK_SIGNATURE'] ) ) : '';
 		$event   = isset( $_SERVER['HTTP_X_WEBHOOK_EVENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_WEBHOOK_EVENT'] ) ) : '';
 		// phpcs:enable
+		if ( ! preg_match( '/^[a-z_.]{1,40}$/D', $event ) ) {
+			$event = 'unknown';
+		}
 
 		if ( $is_post ) {
-			// Raw body: the signature is over the exact bytes, so never re-encode it.
+			// Raw body: the signature is over the exact bytes, so it must not be sanitized
+			// or re-encoded. It is never stored, printed or logged; the only value read
+			// from it below is the tx hash, which is validated first.
 			$raw    = (string) file_get_contents( 'php://input' );
 			$secret = trim( (string) $this->get_option( 'webhook_secret' ) );
 
@@ -648,14 +686,13 @@ class WC_Gateway_CryptoDAX extends WC_Payment_Gateway {
 				$this->log( 'Webhook received without a webhook secret configured; relying on API re-check.', 'debug' );
 			}
 
-			$this->log( 'Webhook ' . $event . ' for order ' . $order_id . ': ' . $raw, 'debug' );
-
 			// Take tx hash from the payload only as a hint; verify() still checks it against the API.
 			$payload = json_decode( $raw, true );
+			$this->log( 'Webhook ' . $event . ' for order ' . $order_id . ' (' . strlen( $raw ) . ' bytes, ' . ( is_array( $payload ) ? 'valid' : 'invalid' ) . ' JSON)', 'debug' );
 			if ( null === $trans_id && is_array( $payload ) && ! empty( $payload['payment']['transactions'] ) && is_array( $payload['payment']['transactions'] ) ) {
 				$last = end( $payload['payment']['transactions'] );
 				if ( is_array( $last ) && ! empty( $last['tx_hash'] ) ) {
-					$trans_id = sanitize_text_field( (string) $last['tx_hash'] );
+					$trans_id = self::clean_tx_hash( $last['tx_hash'] );
 				}
 			}
 		}

@@ -260,7 +260,7 @@ class CryptoDAX_Admin_Check {
 
 		$gateway->store_key_status( 'valid', 201 );
 
-		$invoice_id = sanitize_text_field( (string) $result['invoice_id'] );
+		$invoice_id = $result['invoice_id'];
 		$read       = $api->get_invoice( $invoice_id );
 		$gateway->log( 'Test invoice ' . $invoice_id . ' created from the settings page (ref ' . $ref . ').', 'info' );
 

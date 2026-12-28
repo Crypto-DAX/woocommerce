@@ -3,7 +3,7 @@
  * Plugin Name:       CryptoDAX Payment Gateway for WooCommerce
  * Plugin URI:        https://github.com/Crypto-DAX/woocommerce
  * Description:       Accept crypto payments (BTC, ETH, USDT, TRX, BNB, LTC and more) in WooCommerce through the CryptoDAX payment gateway.
- * Version:           1.3.1
+ * Version:           1.3.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            CryptoDAX
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CRYPTODAX_WC_VERSION', '1.3.1' );
+define( 'CRYPTODAX_WC_VERSION', '1.3.2' );
 define( 'CRYPTODAX_WC_FILE', __FILE__ );
 define( 'CRYPTODAX_WC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'CRYPTODAX_WC_URL', plugin_dir_url( __FILE__ ) );
@@ -51,7 +51,11 @@ add_action(
 			add_action(
 				'admin_notices',
 				function () {
-					echo '<div class="notice notice-error"><p>' .
+					$screen = get_current_screen();
+					if ( ! $screen || 'plugins' !== $screen->id || ! current_user_can( 'activate_plugins' ) ) {
+						return;
+					}
+					echo '<div class="notice notice-error is-dismissible"><p>' .
 						esc_html__( 'CryptoDAX Payment Gateway requires WooCommerce to be installed and active.', 'cryptodax-payment-gateway-for-woocommerce' ) .
 						'</p></div>';
 				}
@@ -72,11 +76,15 @@ add_action(
 			}
 		);
 
-		// Remind the admin when the gateway is enabled without a working key.
+		// Tell the admin, on WooCommerce → Settings → Payments only, when the gateway is enabled without a working key.
 		add_action(
 			'admin_notices',
 			function () {
-				if ( ! current_user_can( 'manage_woocommerce' ) ) {
+				// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only check of the current settings screen.
+				$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+				$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+				// phpcs:enable
+				if ( 'wc-settings' !== $page || 'checkout' !== $tab || ! current_user_can( 'manage_woocommerce' ) ) {
 					return;
 				}
 				$gateways = WC()->payment_gateways() ? WC()->payment_gateways()->payment_gateways() : array();
@@ -98,7 +106,7 @@ add_action(
 				}
 				$settings .= '#cryptodax-api-check';
 				printf(
-					'<div class="notice notice-warning"><p>%1$s <a href="%2$s" target="_blank" rel="noopener noreferrer">%3$s</a> · <a href="%4$s">%5$s</a></p></div>',
+					'<div class="notice notice-warning is-dismissible"><p>%1$s <a href="%2$s" target="_blank" rel="noopener noreferrer">%3$s</a> · <a href="%4$s">%5$s</a></p></div>',
 					esc_html( $message ),
 					esc_url( WC_Gateway_CryptoDAX::dashboard_url() ),
 					esc_html__( 'Get an API key', 'cryptodax-payment-gateway-for-woocommerce' ),
@@ -147,7 +155,8 @@ add_filter(
 	function ( $schedules ) {
 		$schedules['cryptodax_five_minutes'] = array(
 			'interval' => 5 * MINUTE_IN_SECONDS,
-			'display'  => __( 'Every 5 minutes (CryptoDAX)', 'cryptodax-payment-gateway-for-woocommerce' ),
+			// Schedules can be read before init, when translations must not be loaded yet.
+			'display'  => did_action( 'init' ) ? __( 'Every 5 minutes (CryptoDAX)', 'cryptodax-payment-gateway-for-woocommerce' ) : 'Every 5 minutes (CryptoDAX)',
 		);
 		return $schedules;
 	}

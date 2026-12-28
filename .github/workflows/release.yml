@@ -1,0 +1,46 @@
+name: Release
+
+# Publishes a GitHub release with the installable ZIP whenever main holds a
+# version (plugin header) that has not been released yet.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      SLUG: cryptodax-payment-gateway-for-woocommerce
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and publish
+        run: |
+          version=$(sed -n 's/^ \* Version: *//p' cryptodax-woocommerce.php)
+          stable=$(sed -n 's/^Stable tag: *//p' readme.txt)
+          if [ -z "$version" ] || [ "$version" != "$stable" ]; then
+            echo "::error::Plugin version '$version' and readme stable tag '$stable' do not match."
+            exit 1
+          fi
+          if [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
+            echo "v$version is already released."
+            exit 0
+          fi
+
+          find . -name '*.php' -print0 | xargs -0 -n1 php -l
+
+          mkdir -p "build/$SLUG"
+          cp -r assets includes cryptodax-woocommerce.php uninstall.php readme.txt "build/$SLUG/"
+          (cd build && zip -qr "$SLUG-$version.zip" "$SLUG")
+
+          # Release notes: this version's section of the readme changelog.
+          awk -v h="= $version =" '/^== Changelog ==/ {c=1; next} c && $0 == h {p=1; next} p && /^=/ {exit} p' readme.txt > build/notes.md
+
+          gh release create "v$version" "build/$SLUG-$version.zip" \
+            --target "$GITHUB_SHA" --title "v$version" --notes-file build/notes.md

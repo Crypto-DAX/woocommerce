@@ -89,8 +89,13 @@ class CryptoDAX_API {
 		$data = json_decode( wp_remote_retrieve_body( $response ), true );
 
 		if ( 201 !== $code || empty( $data['invoice_id'] ) ) {
-			$this->log( 'Invoice request returned HTTP ' . $code . ': ' . wp_remote_retrieve_body( $response ) );
+			// Log the reason only: an error body may repeat the request, including the order key.
+			$this->log( 'Invoice request returned HTTP ' . $code . ': ' . self::error_message( $code, $data ) );
 			return new WP_Error( 'cryptodax_invoice_failed', self::error_message( $code, $data ), array( 'status' => $code ) );
+		}
+		if ( ! is_string( $data['invoice_id'] ) || ! preg_match( '/^[A-Za-z0-9_-]{1,64}$/D', $data['invoice_id'] ) ) {
+			$this->log( 'Invoice request returned a malformed invoice id.' );
+			return new WP_Error( 'cryptodax_bad_invoice_id', __( 'CryptoDAX returned an invalid invoice ID.', 'cryptodax-payment-gateway-for-woocommerce' ), array( 'status' => $code ) );
 		}
 
 		return $data;
@@ -117,13 +122,13 @@ class CryptoDAX_API {
 		$tx_hashes = array();
 		foreach ( (array) ( $payment['payments'] ?? array() ) as $p ) {
 			foreach ( (array) ( $p['transactions'] ?? array() ) as $tx ) {
-				if ( ! empty( $tx['tx_hash'] ) ) {
-					$tx_hashes[] = (string) $tx['tx_hash'];
+				if ( ! empty( $tx['tx_hash'] ) && is_string( $tx['tx_hash'] ) ) {
+					$tx_hashes[] = $tx['tx_hash'];
 				}
 			}
 		}
 
-		$status = isset( $invoice['status'] ) ? (string) $invoice['status'] : '';
+		$status = isset( $invoice['status'] ) ? sanitize_text_field( $invoice['status'] ) : '';
 		$paid   = in_array( $status, self::PAID_STATUSES, true );
 
 		if ( null !== $trans_id && '' !== $trans_id ) {
@@ -170,7 +175,7 @@ class CryptoDAX_API {
 			return array( 'state' => 'empty', 'code' => 0, 'message' => '', 'ms' => 0 );
 		}
 		if ( 0 !== strpos( $this->api_key, 'CD' ) ) {
-			return array( 'state' => 'invalid', 'code' => 0, 'message' => 'CryptoDAX API keys start with "CD".', 'ms' => 0 );
+			return array( 'state' => 'invalid', 'code' => 0, 'message' => __( 'CryptoDAX API keys start with "CD".', 'cryptodax-payment-gateway-for-woocommerce' ), 'ms' => 0 );
 		}
 
 		$r = $this->raw( 'GET', '/v1/invoices/cdxkeycheck000000' );
@@ -182,18 +187,19 @@ class CryptoDAX_API {
 			return array( 'state' => 'valid', 'code' => 404, 'message' => '', 'ms' => $r['ms'] );
 		}
 		if ( 401 === $r['code'] ) {
-			return array( 'state' => 'invalid', 'code' => 401, 'message' => self::error_message( 401, $r['data'], 'Invalid API key' ), 'ms' => $r['ms'] );
+			return array( 'state' => 'invalid', 'code' => 401, 'message' => self::error_message( 401, $r['data'], __( 'Invalid API key', 'cryptodax-payment-gateway-for-woocommerce' ) ), 'ms' => $r['ms'] );
 		}
 		if ( 403 === $r['code'] ) {
-			return array( 'state' => 'invalid', 'code' => 403, 'message' => self::error_message( 403, $r['data'], 'Merchant inactive or key lacks the "invoices" scope' ), 'ms' => $r['ms'] );
+			return array( 'state' => 'invalid', 'code' => 403, 'message' => self::error_message( 403, $r['data'], __( 'Merchant inactive or key lacks the "invoices" scope', 'cryptodax-payment-gateway-for-woocommerce' ) ), 'ms' => $r['ms'] );
 		}
 		if ( $r['code'] >= 200 && $r['code'] < 300 ) {
 			// Should not happen for a made-up id, but it does prove the key works.
 			return array( 'state' => 'valid', 'code' => $r['code'], 'message' => '', 'ms' => $r['ms'] );
 		}
 
-		$this->log( 'Key check returned HTTP ' . $r['code'] . ': ' . $r['body'] );
-		return array( 'state' => 'unknown', 'code' => $r['code'], 'message' => self::error_message( $r['code'], $r['data'] ), 'ms' => $r['ms'] );
+		$message = self::error_message( $r['code'], $r['data'] );
+		$this->log( 'Key check returned HTTP ' . $r['code'] . ': ' . $message );
+		return array( 'state' => 'unknown', 'code' => $r['code'], 'message' => $message, 'ms' => $r['ms'] );
 	}
 
 	/**
@@ -258,7 +264,8 @@ class CryptoDAX_API {
 	/**
 	 * Human-readable error from an API response body.
 	 * Handles Huma ({detail, errors:[{message, location}]}) and
-	 * FastAPI ({detail:[{loc, msg}]}) shapes.
+	 * FastAPI ({detail:[{loc, msg}]}) shapes. The text comes from a remote server
+	 * and ends up in logs, order notes and options, so it is sanitized here.
 	 */
 	public static function error_message( $code, $data, $fallback = '' ) {
 		$message = $fallback ? $fallback : sprintf( 'HTTP %d', $code );
@@ -269,20 +276,20 @@ class CryptoDAX_API {
 		$parts = array();
 		foreach ( (array) ( $data['errors'] ?? array() ) as $err ) {
 			if ( is_array( $err ) && ! empty( $err['message'] ) ) {
-				$field   = isset( $err['location'] ) ? preg_replace( '/^body\./', '', (string) $err['location'] ) : '';
-				$parts[] = ( $field ? $field . ': ' : '' ) . $err['message'];
+				$field   = isset( $err['location'] ) ? preg_replace( '/^body\./', '', sanitize_text_field( $err['location'] ) ) : '';
+				$parts[] = ( $field ? $field . ': ' : '' ) . sanitize_text_field( $err['message'] );
 			}
 		}
 		if ( isset( $data['detail'] ) && is_array( $data['detail'] ) ) {
 			foreach ( $data['detail'] as $err ) {
 				if ( is_array( $err ) && isset( $err['msg'] ) ) {
-					$field   = isset( $err['loc'] ) && is_array( $err['loc'] ) ? end( $err['loc'] ) : '';
-					$parts[] = ( $field ? $field . ': ' : '' ) . $err['msg'];
+					$field   = isset( $err['loc'] ) && is_array( $err['loc'] ) ? sanitize_text_field( end( $err['loc'] ) ) : '';
+					$parts[] = ( $field ? $field . ': ' : '' ) . sanitize_text_field( $err['msg'] );
 				}
 			}
 		}
 
-		$detail = isset( $data['detail'] ) && is_string( $data['detail'] ) ? $data['detail'] : '';
+		$detail = isset( $data['detail'] ) && is_string( $data['detail'] ) ? sanitize_text_field( $data['detail'] ) : '';
 		if ( $detail && $parts ) {
 			return $detail . ' — ' . implode( '; ', $parts );
 		}
@@ -321,13 +328,13 @@ class CryptoDAX_API {
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		if ( $code < 200 || $code >= 300 ) {
-			$this->log( 'GET ' . $path . ' returned HTTP ' . $code . ': ' . wp_remote_retrieve_body( $response ) );
+			$this->log( 'GET ' . $path . ' returned HTTP ' . $code . ': ' . self::error_message( $code, json_decode( wp_remote_retrieve_body( $response ), true ) ) );
 			return new WP_Error( 'cryptodax_http_error', sprintf( 'HTTP %d', $code ), array( 'status' => $code ) );
 		}
 
 		$data = json_decode( wp_remote_retrieve_body( $response ), true );
 		if ( ! is_array( $data ) ) {
-			return new WP_Error( 'cryptodax_bad_json', 'Invalid JSON from CryptoDAX' );
+			return new WP_Error( 'cryptodax_bad_json', __( 'Invalid JSON from CryptoDAX', 'cryptodax-payment-gateway-for-woocommerce' ) );
 		}
 		return $data;
 	}
